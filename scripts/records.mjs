@@ -1,6 +1,7 @@
 // Materialize country, software and edition comparisons from two distinct FediDB exports.
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {join,relative,dirname} from "node:path";
+import {renderHostingMix} from "./hosting-mix.mjs";
 import {pathToFileURL} from "node:url";
 const stage=process.argv[2], base="https://coolcode.ca/fedifootprint/";
 const {summarize,ranked,fmt,percent,share,change,named,recordPath,slug,comparison,preset,indexNames,topShare}=await import(pathToFileURL(join(stage,"model.mjs")));
@@ -55,7 +56,7 @@ function ranking(s,otherKind,caption,by) {
 }
 function movement(current,prev,date) {
   if(!prev || !prev.groups.size)return '<p>No matching preceding export is available for calculating change.</p>';
-  return '<p>Since '+esc(date)+', the published counts changed by <strong>'+change(current.totals.servers)+' servers</strong> and <strong>'+change(current.totals.active)+' monthly active accounts</strong>.</p>';
+  return '<p>Since '+esc(date)+', the published counts changed by <strong>'+change(current.totals.servers - prev.totals.servers)+' servers</strong> and <strong>'+change(current.totals.active - prev.totals.active)+' monthly active accounts</strong>.</p>';
 }
 function quickCountry(country){
   return countries.includes(country)?country:countries[0];
@@ -72,10 +73,14 @@ for(const [folder,names] of [["countries",countries],["software",software]]) {
     const byServers=ranked(s,"servers")[0],byActive=ranked(s,"active")[0];
     const label=folder==="software"?named(val):val, title=folder==="countries"?"Fediverse hosting in "+label:label+" hosting footprint";
     const connected=folder==="countries"?s.groups.size+" software labels":s.groups.size+" hosting-country labels";
-    const desc="On "+day+", FediDB’s country export listed "+fmt(s.totals.servers)+" servers and "+fmt(s.totals.active)+" monthly active accounts across "+connected+" for "+label+".";
+    const desc="On "+day+", FediDB’s country export listed "+fmt(s.totals.servers)+" servers and "+fmt(s.totals.active)+" monthly active accounts across "+connected+" for "+label+"."+(kind==="software" ? " Compare its hosting mix by week." : "");
     const country=folder==="countries"?val:byServers.name,soft=folder==="software"?val:byServers.name;
     let body='<p>'+link("@"+preset(day,country,country===countryA?countryB:countryA,soft),"Open this selection in the comparison")+'</p>';
     if(day!==latest)body+='<p class="highlight">Last published observation '+day+'. This label has no country/software row in the latest retained export ('+latest+').</p>';
+    if(kind==="software") {
+      const weeks=dates.map(date=>({date,summary:summary(date,kind,val),source:eds[date].sources.countries.url}));
+      body+=renderHostingMix(label,weeks,{esc,link,table});
+    }
     body+=movement(s,prior,prev);
     if(s.totals.active>0)body+='<p>'+route(otherKind,byServers.name)+' has the largest server count ('+percent(share(byServers.servers,s.totals.servers))+'). '+route(otherKind,byActive.name)+' has the largest monthly active account count ('+percent(share(byActive.active,s.totals.active))+'). Values use this profile’s country-export totals.</p>';
     body+='<h2>Weekly history</h2>'+table("Country-export observations",["Export","Servers","Total accounts","Monthly active accounts"],dates.slice().reverse().map(d=>{
@@ -103,6 +108,8 @@ dir+='<h2>Weekly exports</h2>'+grid(dates.slice().reverse().map(d=>route("weeks"
 emit("records/","Fediverse hosting records","Browse "+countries.length+" hosting-country labels, "+software.length+" software labels and "+dates.length+" dated FediDB exports. Historical profiles retain their latest observed date.",dir,"CollectionPage");
 const page=join(stage,"index.html");
 let html=readFileSync(page,"utf8");
+const chartExample=software.includes("pixelfed") ? "pixelfed" : defaultSoftware;
+html=html.replace("<!--hosting-mix-link-->",link("./"+recordPath("software",chartExample)+"#hosting-mix","Explore the "+named(chartExample)+" hosting mix by week"));
 for(const [field,items,defaultValue] of [["week",dates.slice().reverse(),latest],["country",countries,countryA],["other",countries,countryB],["software",software,defaultSoftware]])
   html=html.replace("<!--"+field+"-->",items.map(s=>'<option value="'+esc(s)+'"'+(s===defaultValue?" selected":"")+'>'+esc(field==="software"?named(s):s)+'</option>').join(""));
 const defaultResult='<p class="resultlead">'+esc(named(defaultSoftware))+' · '+latest+' · share within each hosting country</p><div class="cards">'+[countryA,countryB].map(c=>{

@@ -3,7 +3,7 @@
 [Open FediFootprint](https://coolcode.ca/fedifootprint/) or [browse the published records](https://coolcode.ca/fedifootprint/records/).
 
 <!-- coolcode:guide -->
-Start with Mastodon in Canada and Germany. Compare its share of hosted servers with its share of monthly active accounts in each country. Change the software, countries or export week, then open a country or software record for its history and the largest reporting server domains.
+Start with Mastodon in Canada and Germany. Compare its share of hosted servers with its share of monthly active accounts in each country. Open the Pixelfed hosting mix to compare the country shares of servers and monthly active accounts across exports. Select a strip for its country counts and source file.
 <!-- /coolcode:guide -->
 
 ## Reading the figures
@@ -13,6 +13,8 @@ FediDB’s countries export contains counts for a hosting-country and software p
 The server directory export covers listed servers seen by FediDB within 30 days that have at least two accounts. The country export has its own coverage. Its largest-five calculation ranks public server domains by their published monthly active account count and divides their sum by all reported monthly active accounts in that directory cohort. The numerator includes up to five positive values. The page also gives the domains’ share of the directory’s server count, alongside the number of rows with missing activity figures. Missing activity stays unknown. No denominators are mixed between the two files. Hosts can operate several servers; an account can occur on several servers. Hosting location does not determine user residence or provider ownership.
 
 Changes compare the chosen export with the preceding retained export shown on the page. Monthly activity windows overlap; a change in the total is not a count of new people or sign-ups. An edition without a previous snapshot has no change. Each profile retains its latest observed edition if a publisher label disappears.
+
+The [hosting mix](https://coolcode.ca/fedifootprint/records/software/pixelfed/#hosting-mix) on each software record uses the country export. Each strip totals 100% for that software, measure and week when a positive denominator exists. Country colours stay fixed across editions and measures. A row with no reported activity displays zero. An export with no matching row displays a gap. Open an export to see every hosting country, counts and shares for both measures and the dated source file, including with JavaScript disabled. When more than twelve editions are retained, earlier strips are available under “Earlier exports”.
 
 ## Expand or customize
 

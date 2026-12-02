@@ -48,3 +48,15 @@ class Build(unittest.TestCase):
         self.assertIn("Read the country record",home)
         self.assertNotIn("<!--example-->",home)
         self.assertIn("CC BY 4.0",home)
+
+    def test_week_change_uses_the_previous_total(self):
+        editions=json.loads((self.dist/"data/archive.json").read_text())["editions"]
+        for previous, current in zip(sorted(editions), sorted(editions)[1:]):
+            values=[]
+            for col in (2, 4):
+                now=sum(row[col] for row in editions[current]["countries"])
+                then=sum(row[col] for row in editions[previous]["countries"])
+                delta=now-then
+                values.append(("+" if delta > 0 else "") + format(delta, ","))
+            page=(self.dist/"records/weeks"/current/"index.html").read_text()
+            self.assertIn(f"{values[0]} servers</strong> and <strong>{values[1]} monthly active accounts", page)

@@ -1,6 +1,7 @@
 """Exercise the production output at its project subpath on a phone and without JavaScript."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import shutil
@@ -49,6 +50,27 @@ def main():
                 plain.get_by_role("link",name="Read the country record").first.click()
                 assert "Canada" in plain.locator("h1").inner_text()
                 assert "Largest reporting domains" in plain.locator("body").inner_text()
+                for tab in (phone, plain):
+                    tab.goto(base+"records/software/pixelfed/#hosting-mix")
+                    band=tab.locator(".mix-week").last
+                    assert band.locator(".metric-active").is_visible()
+                    tab.locator('label[for="mix-servers"]').click()
+                    assert band.locator(".metric-servers").is_visible() and not band.locator(".metric-active").is_visible()
+                    band.locator("summary").focus()
+                    tab.keyboard.press("Enter")
+                    assert band.locator("table").is_visible()
+                    assert band.locator(".mix-evidence a").get_attribute("href").endswith(".json.gz")
+                    assert tab.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                phone.goto(base+"records/software/yojo-art/")
+                archive=json.loads((ROOT/"dist/data/archive.json").read_text())["editions"]
+                rows_by_date={date:[row for row in ed["countries"] if row[1]=="yojo-art"] for date,ed in archive.items()}
+                phone.locator('label[for="mix-servers"]').click()
+                for date, rows in rows_by_date.items():
+                    edition=phone.locator(".mix-week").filter(has=phone.locator(f'time[datetime="{date}"]'))
+                    if not rows:
+                        assert edition.locator(".metric-servers").text_content().startswith("No row in export")
+                    elif sum(row[4] for row in rows)==0:
+                        assert edition.locator(".metric-active").text_content().startswith("Zero reported activity")
                 assert not errors,errors
                 browser.close()
         finally:

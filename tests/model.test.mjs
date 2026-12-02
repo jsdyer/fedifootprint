@@ -21,3 +21,14 @@ test("historical labels and deep selections are retained before or after presenc
   assert.equal(previousDate(["a","b"],"a"),null);
   assert.equal(new URLSearchParams(preset("a","Réunion","The Netherlands","new")).get("other"),"The Netherlands");
 });
+
+import {legendCountries} from "../scripts/hosting-mix.mjs";
+test("hosting colours retain earlier countries, ignore missing rows and rank both measures",()=>{
+  const groups = [
+    [["A","soft",10,10,0], ["B","soft",1,4,4]],
+    [["C","different",2,6,0]],
+    [["C","soft",4,12,0], ["D","soft",1,4,0]]
+  ];
+  const weeks=groups.map(countries=>({summary:summarize({countries},"software","soft")}));
+  assert.deepEqual(legendCountries(weeks),["B","A","C","D"]);
+});
