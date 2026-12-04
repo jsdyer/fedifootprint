@@ -2,7 +2,7 @@
 <html lang="en-CA">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Fediverse hosting by country and software · FediFootprint</title>
+  <title>Fediverse rankings by software, country and server · FediFootprint</title>
   <meta name="description" content="{{DESCRIPTION}}">
   <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
@@ -10,12 +10,27 @@
 <body data-tool-id="{{TOOL_ID}}">
 <header><nav><a href="https://coolcode.ca/">CoolCode</a><span>Networks &amp; routing</span><a href="./records/">Browse records ↗</a></nav></header>
 <main><h1>{{TITLE}}</h1>
-<p class="lead">Where do fediverse servers run? Choose a platform and compare its share of servers and monthly active accounts in two hosting countries.</p>
+<p class="lead">The fediverse connects communities on independently run servers. Explore where they run and how much activity gathers on a handful of sites.</p>
+<noscript><p>Without JavaScript the home examples stay on their default selections. Open the <a href="./records/rankings/">ranking guide</a> for three charts with weekly histories.</p><style>.starts,.examples,#filters{display:none}</style></noscript>
+<div class="starts"><!--starts--></div>
 <section aria-labelledby="explorer"><h2 id="explorer">Compare hosting shares</h2>
+<!--pairs-->
 <form id="filters"><label>Software<select id="software"><!--software--></select></label><label>Hosting country<select id="country"><!--country--></select></label><label>Compare with<select id="other"><!--other--></select></label><label>Weekly export<select id="week"><!--week--></select></label></form>
 <p><!--hosting-mix-link--></p>
 <p id="notice" role="status"></p><div id="result"><!--example--></div></section>
+<section id="rankings" aria-labelledby="rank-title">
+<h2 id="rank-title">Explore the rankings</h2>
+<p>Open a weekly history to see how the counts changed. Follow a country to its software or a platform to its biggest domains.</p>
+<form id="rank-controls" hidden>
+<label>Rank<select id="view"><option value="software">Software</option><option value="countries">Hosting countries</option><option value="domains">Server domains</option></select></label>
+<label id="scope-label">Group by<select id="scope"><option value="all">Worldwide</option><option value="country">One country</option><option value="software">One platform</option></select></label>
+<label id="focus-label"><span>Limit to</span><select id="focus"></select></label>
+<label id="order-label">Sort by<select id="order"><option value="active">Monthly active accounts</option><option value="servers">Servers</option></select></label>
+<label>Ranking week<select id="rank-week"><!--rank-week--></select></label>
+</form>
+<div id="rank-result"><!--board--></div>
+</section>
 <section class="reading"><h2>Read the underlying records</h2><p><a href="./records/">Browse countries, software and weekly exports</a>. Each record includes previous counts, the share of reported activity on the largest server domains, and the dated source files.</p></section>
-<noscript><p>The example and all <a href="./records/">published records</a> are available without JavaScript.</p><style>#filters{display:none}</style></noscript>
+
 <footer><p>Adapted from <a href="https://fedidb.com/datasets">FediDB</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Counts describe accounts on hosted servers. One person can hold several accounts.</p><a href="{{SOURCE_URL}}#readme">Method and source code</a> · {{ISSUE_LINK}}</footer></main>
 </body></html>

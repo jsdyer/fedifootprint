@@ -1,4 +1,6 @@
 import {comparison,change,fmt,named,percent,preset,previousDate,recordPath} from "./model.mjs";
+import {board} from "./board.mjs";
+import {indexNames,rankingPath} from "./model.mjs";
 const get=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
 const anchor=(url,label)=>{const a=create("a",label);a.href=url;return a};
@@ -40,5 +42,52 @@ try {
     if(write) history.replaceState(null,"",preset(week,country,other,software));
   }
   restore();draw();
+  rankings(editions,dates,params);
   for(const name of fields)get(name).addEventListener("change",()=>draw(true));
-}catch{get("notice").textContent="The interactive data could not load. The example and published records below are available."}
+}catch{get("notice").textContent="Interactive selections could not load. Check the date and labels on the saved examples or open the published records."}
+
+function element(node){
+  if(typeof node==="string")return document.createTextNode(node);
+  const el=create(node.tag);
+  for(const [key,value] of Object.entries(node.attrs))el.setAttribute(key,value);
+  for(const child of node.children){
+    if(typeof child==="function"){
+      // Long rankings and older weeks are only needed when a visitor expands them.
+      const reveal=()=>{if(!el.open)return;el.removeEventListener("toggle",reveal);el.append(...child().map(element));};
+      el.addEventListener("toggle",reveal);
+    }else el.append(element(child));
+  }
+  return el;
+}
+function rankings(editions,dates,params){
+  const names={country:indexNames({editions},"country"),software:indexNames({editions},"software")};
+  const set=(id,value)=>{
+    if([...get(id).options].some(o=>o.value===value))get(id).value=value;
+  };
+  for(const id of ["view","scope","order"])set(id,params.get(id));
+  set("rank-week",params.get("week"));
+  function draw(focus,write){
+    const view=get("view").value,week=get("rank-week").value,order=get("order").value;
+    const domains=view==="domains";
+    const group=domains?get("scope").value:view==="countries"?"software":"country";
+    get("scope-label").hidden=!domains;
+    get("order-label").hidden=domains;
+    get("focus-label").hidden=group==="all";
+    get("focus-label").querySelector("span").textContent=group==="country"?"Hosting country":"Software";
+    const options=(names[group]??[]).map(v=>new Option(group==="software"?named(v):v,v));
+    if(!domains)options.unshift(new Option(group==="country"?"All countries":"All software",""));
+    get("focus").replaceChildren(...options);
+    if(domains)set("focus",group==="country"?"Canada":"mastodon");
+    set("focus",focus);
+    focus=get("focus").value;
+    const state={week,view,order,scope:focus?group:"all",focus};
+    get("rank-result").replaceChildren(element(board(editions,state)));
+    if(write)history.replaceState(null,"",rankingPath(state));
+  }
+  draw(params.get("focus"),false);
+  get("rank-controls").hidden=false;
+  get("rank-controls").addEventListener("change",event=>{
+    draw(["scope","view"].includes(event.target.id)?null:get("focus").value,true);
+  });
+  if(location.hash==="#rankings")get("rankings").scrollIntoView();
+}

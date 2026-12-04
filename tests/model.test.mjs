@@ -32,3 +32,29 @@ test("hosting colours retain earlier countries, ignore missing rows and rank bot
   const weeks=groups.map(countries=>({summary:summarize({countries},"software","soft")}));
   assert.deepEqual(legendCountries(weeks),["B","A","C","D"]);
 });
+
+import {slice,histories,rankingPath} from "../web/model.mjs";
+test("rankings share one export and preserve the filtered denominator",()=>{
+  const global=slice(ed,"software");
+  assert.equal(global.totals.active,40);
+  assert.equal(global.rows[0].servers,6);
+  assert.equal(slice(ed,"countries","software","a").rows[0].name,"France");
+  assert.equal(slice(ed,"software","country","Canada").totals.active,10);
+  assert.equal(slice(ed,"software","country","Other"),null);
+});
+test("domain histories never substitute country totals or turn absence into zero",()=>{
+  const data=(top,countries)=>({countries,servers:{country:{Canada:{active:57,top}}},
+    sources:{servers:{url:"directory"},countries:{url:"country"}}});
+  const weeks={a:data([["host",23]],ed.countries),b:data([],[])};
+  const series=histories(weeks,"domains","country","Canada")("host");
+  assert.deepEqual(series.map(r=>r.row?.active),[23,undefined]);
+  assert.equal(series[0].url,"directory");
+  assert.equal(slice(weeks.a,"domains","country","Canada").totals.active,57);
+  assert.deepEqual(histories(weeks,"software","country","Canada")("b").map(r=>r.row?.active),[0,undefined]);
+});
+test("new labels round trip through ranking links",()=>{
+  const state={week:"new",view:"software",scope:"country",focus:"A & B",order:"servers"};
+  const url=new URL(rankingPath(state),"https://example.org/");
+  assert.equal(url.hash,"#rankings");
+  assert.deepEqual(Object.fromEntries(url.searchParams),state);
+});

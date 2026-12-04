@@ -3,8 +3,14 @@
 [Open FediFootprint](https://coolcode.ca/fedifootprint/) or [browse the published records](https://coolcode.ca/fedifootprint/records/).
 
 <!-- coolcode:guide -->
-Start with Mastodon in Canada and Germany. Compare its share of hosted servers with its share of monthly active accounts in each country. Open the Pixelfed hosting mix to compare the country shares of servers and monthly active accounts across exports. Select a strip for its country counts and source file.
+Try Rank software, then switch between servers and monthly active accounts. Open Pixelfed’s weekly history, follow its hosting countries or explore the largest domains in Canada. The directory and country exports cover different sets of servers, so each chart uses only its own file.
 <!-- /coolcode:guide -->
+
+## Explore the rankings
+
+The [ranking guide](https://coolcode.ca/fedifootprint/records/rankings/) has three worked views that also work without JavaScript. The interactive home rankings let you change week, geography, platform and ordering. Select a row’s history to see exact weekly counts and links to the dated files. The URL saves the most recently changed panel’s selection. Hosting country describes infrastructure. It cannot establish where an account holder lives.
+
+Software and country rankings sum the server and monthly active account columns in the country export, grouping by the named field after applying the selected filter. The two bars divide by the corresponding full filtered total, including entries below the first five. A dash indicates an unavailable share. Weekly history bars use the highest retained count for that row. Domain histories can only show appearances among the largest reported domains for that group. Absence cannot establish inactivity.
 
 ## Reading the figures
 
@@ -17,6 +23,8 @@ Changes compare the chosen export with the preceding retained export shown on th
 The [hosting mix](https://coolcode.ca/fedifootprint/records/software/pixelfed/#hosting-mix) on each software record uses the country export. Each strip totals 100% for that software, measure and week when a positive denominator exists. Country colours stay fixed across editions and measures. A row with no reported activity displays zero. An export with no matching row displays a gap. Open an export to see every hosting country, counts and shares for both measures and the dated source file, including with JavaScript disabled. When more than twelve editions are retained, earlier strips are available under “Earlier exports”.
 
 ## Expand or customize
+
+The ranking choices come from the retained archive. Edit the `intro` array in `scripts/records.mjs` to change suggested views, or the default visible count in `web/board.mjs` and the compact calls in `scripts/records.mjs`. Keep the directory separate from country totals. The browser loads saved counts locally. Shared links contain the selected public labels and date. Following a source link opens FediDB.
 
 The collector discovers versioned, dated country and server JSON files from the official index. New weekly pairs are added, retained weeks are kept, and a publisher revision replaces just that week after validation. Any incomplete pair, duplicate identity or invalid amount fails the refresh and preserves the last successful archive. All country/software combinations and all geolocated directory cohorts come from these two downloads. The browser never contacts a listed server. Visitor filters remain in the browser URL.
 

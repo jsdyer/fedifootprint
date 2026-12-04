@@ -49,6 +49,17 @@ class Build(unittest.TestCase):
         self.assertNotIn("<!--example-->",home)
         self.assertIn("CC BY 4.0",home)
 
+    def test_ranking_guide_has_worked_examples_and_dated_sources(self):
+        editions=json.loads((self.dist/"data/archive.json").read_text())["editions"]
+        week=max(editions)
+        guide=(self.dist/"records/rankings/index.html").read_text()
+        self.assertEqual(guide.count('class="board"'),3)
+        self.assertIn(week,guide)
+        for source in editions[week]["sources"].values():
+            self.assertIn(source["url"],guide)
+        self.assertIn("weekly history",guide)
+        self.assertIn("view=domains",guide)
+
     def test_week_change_uses_the_previous_total(self):
         editions=json.loads((self.dist/"data/archive.json").read_text())["editions"]
         for previous, current in zip(sorted(editions), sorted(editions)[1:]):

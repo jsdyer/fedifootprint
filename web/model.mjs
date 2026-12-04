@@ -39,3 +39,31 @@ export function preset(week,country,other,software) {
   return "?"+new URLSearchParams({week,country,other,software}).toString();
 }
 export const previousDate = (dates,current) => dates[dates.indexOf(current)-1] || null;
+
+// Each slice has one source and one denominator. A missing observation stays null.
+export function slice(edition, view, scope="all", focus="") {
+  if (view==="domains") {
+    const c=scope==="all" ? edition.servers.all : edition.servers[scope]?.[focus];
+    if (!c || !Array.isArray(c.top)) return null;
+    return {totals:c,rows:c.top.map(([name,active])=>({name,active}))};
+  }
+  const summary=focus ? summarize(edition,view==="software"?"country":"software",focus)
+                      : summarize(edition,view==="software"?"software":"country");
+  return summary.groups.size ? {totals:summary.totals,rows:ranked(summary,"active")} : null;
+}
+// Index each export once, even when the visitor opens the full ranking.
+export function histories(editions, view, scope, focus) {
+  const weeks=Object.keys(editions).sort().map(week=>{
+    const data=slice(editions[week],view,scope,focus);
+    return {week,rows:new Map((data?.rows??[]).map(r=>[r.name,r])),
+      url:editions[week].sources[view==="domains"?"servers":"countries"].url};
+  });
+  return name=>weeks.map(({week,rows,url})=>({week,row:rows.get(name)??null,url}));
+}
+export function rankingPath({week,view,scope,focus,order}) {
+  const params=new URLSearchParams({view,week});
+  if(scope && scope!=="all") params.set("scope",scope);
+  if(focus) params.set("focus",focus);
+  if(order==="servers" && view!=="domains") params.set("order",order);
+  return "?"+params+"#rankings";
+}

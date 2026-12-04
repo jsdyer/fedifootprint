@@ -4,7 +4,8 @@ import {join,relative,dirname} from "node:path";
 import {renderHostingMix} from "./hosting-mix.mjs";
 import {pathToFileURL} from "node:url";
 const stage=process.argv[2], base="https://coolcode.ca/fedifootprint/";
-const {summarize,ranked,fmt,percent,share,change,named,recordPath,slug,comparison,preset,indexNames,topShare}=await import(pathToFileURL(join(stage,"model.mjs")));
+const {summarize,ranked,fmt,percent,share,change,named,recordPath,slug,comparison,preset,indexNames,topShare,rankingPath}=await import(pathToFileURL(join(stage,"model.mjs")));
+const {board}=await import(pathToFileURL(join(stage,"board.mjs")));
 const archive=JSON.parse(readFileSync(join(stage,"data/archive.json"),"utf8")),eds=archive.editions;
 const dates=Object.keys(eds).sort(),latest=dates.at(-1),points=new Set();
 if(!latest)throw Error("Missing published weekly editions");
@@ -77,6 +78,7 @@ for(const [folder,names] of [["countries",countries],["software",software]]) {
     const country=folder==="countries"?val:byServers.name,soft=folder==="software"?val:byServers.name;
     let body='<p>'+link("@"+preset(day,country,country===countryA?countryB:countryA,soft),"Open this selection in the comparison")+'</p>';
     if(day!==latest)body+='<p class="highlight">Last published observation '+day+'. This label has no country/software row in the latest retained export ('+latest+').</p>';
+    body+='<p>'+link("@"+rankingPath({week:day,view:kind==="country"?"software":"countries",scope:kind,focus:val}),"Rank "+(kind==="country"?"software here":"hosting countries"))+" · "+link("@"+rankingPath({week:day,view:"domains",scope:kind,focus:val}),"Explore the largest domains by week")+'</p>';
     if(kind==="software") {
       const weeks=dates.map(date=>({date,summary:summary(date,kind,val),source:eds[date].sources.countries.url}));
       body+=renderHostingMix(label,weeks,{esc,link,table});
@@ -103,11 +105,45 @@ for(const [i,d] of dates.entries()){
   emit(recordPath("weeks",d),"Fediverse hosting on "+d,desc,body+sources(e));
 }
 const mainCountries=summary(latest,"country"),example=comparison(eds[latest],countryA,defaultSoftware);
+// Build the same charts on the guide and first visit, including with scripts off.
+function markup(node){
+  if(typeof node==="function")return node().map(markup).join("");
+  if(typeof node==="string")return esc(node);
+  const attrs=Object.entries(node.attrs).map(([k,v])=>' '+k+'="'+esc(v)+'"').join("");
+  return "<"+node.tag+attrs+">"+node.children.map(markup).join("")+"</"+node.tag+">";
+}
+const current={view:"software",week:latest,scope:"all",focus:"",order:"active"};
+const byCountry={...current,view:"countries"};
+const localDomains={...current,view:"domains",scope:"country",focus:countryA};
+const intro=[
+  [current,"Rank software"],
+  [byCountry,"Rank countries"],
+  [localDomains,"Largest domains in "+countryA],
+  [{...current,scope:"country",focus:countryA},"Software in "+countryA]
+];
+const starters=root=>intro.map(([state,label])=>link(root+rankingPath(state),label)).join(" ");
+let guide='<div class="starts">'+starters("@")+'</div><h2>Where are the accounts?</h2><p>Green bars count servers and purple bars count monthly active accounts. A project can run on relatively few servers and still host a large share of activity. Open a row’s history to compare weeks or follow the links to see every entry.</p>';
+guide+=markup(board(eds,current,"@",5,true));
+guide+='<h2>Where do those servers run?</h2><p>A hosting country describes the machine. People using it may live anywhere.</p>'+markup(board(eds,byCountry,"@",5,true));
+guide+='<h2>How much activity gathers on a few domains?</h2><p>The directory has different coverage from the country export. Compare domains within this panel using only the accounts reported in the directory.</p>'+markup(board(eds,localDomains,"@",5,true));
+emit("records/rankings/","Fediverse rankings by platform, hosting country and server domain","Explore the largest groups in the "+latest+" FediDB exports. Compare server shares with monthly active account shares and follow individual histories.",guide);
 let dir='<p class="highlight">Start with '+route("countries",countryA)+', see where '+route("software",defaultSoftware)+' is hosted, or inspect '+route("weeks",latest)+'.</p>';
+dir+='<p>'+link("@records/rankings/","Explore software, country and domain rankings")+'</p>';
 dir+='<h2>Weekly exports</h2>'+grid(dates.slice().reverse().map(d=>route("weeks",d)))+'<h2>Hosting countries</h2>'+grid(countries.map(c=>route("countries",c)))+'<h2>Software</h2>'+grid(software.map(s=>route("software",s)));
 emit("records/","Fediverse hosting records","Browse "+countries.length+" hosting-country labels, "+software.length+" software labels and "+dates.length+" dated FediDB exports. Historical profiles retain their latest observed date.",dir,"CollectionPage");
 const page=join(stage,"index.html");
 let html=readFileSync(page,"utf8");
+html=html.replace("<!--starts-->",starters("./")+" "+link("./records/rankings/","How the rankings work"))
+  .replace("<!--rank-week-->",dates.slice().reverse().map(d=>"<option>"+esc(d)+"</option>").join(""))
+  .replace("<!--board-->",markup(board(eds,current,"./",5,true)));
+const pairs=["mastodon","pixelfed","lemmy","peertube","misskey"].map(soft=>{
+  const top=ranked(summary(latest,"software",soft),"active");
+  if(top.length<2)return "";
+  const first=top.some(row=>row.name===countryA)?countryA:top[0].name;
+  const other=top.find(row=>row.name!==first).name;
+  return link("./"+preset(latest,first,other,soft)+"#explorer",named(soft)+" · "+first+" and "+other);
+}).filter(Boolean);
+html=html.replace("<!--pairs-->",pairs.length?'<details class="examples"><summary>Try a ready-made comparison</summary><div class="starts">'+pairs.join(" ")+'</div></details>':"");
 const chartExample=software.includes("pixelfed") ? "pixelfed" : defaultSoftware;
 html=html.replace("<!--hosting-mix-link-->",link("./"+recordPath("software",chartExample)+"#hosting-mix","Explore the "+named(chartExample)+" hosting mix by week"));
 for(const [field,items,defaultValue] of [["week",dates.slice().reverse(),latest],["country",countries,countryA],["other",countries,countryB],["software",software,defaultSoftware]])

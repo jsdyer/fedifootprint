@@ -71,6 +71,34 @@ def main():
                         assert edition.locator(".metric-servers").text_content().startswith("No row in export")
                     elif sum(row[4] for row in rows)==0:
                         assert edition.locator(".metric-active").text_content().startswith("Zero reported activity")
+                plain.goto(base+"records/rankings/")
+                assert plain.locator(".board").count()==3
+                plain.locator(".board summary").first.click()
+                assert plain.locator(".history").first.is_visible()
+                for width in (320,1200):
+                    phone.set_viewport_size({"width":width,"height":850})
+                    phone.goto(base)
+                    phone.get_by_role("link",name="Rank software",exact=True).click()
+                    phone.wait_for_selector("#rank-controls:visible")
+                    phone.locator(".leaders summary").first.click()
+                    assert phone.locator(".history a").nth(1).get_attribute("href").endswith(".json.gz")
+                    phone.locator(".rest > summary").click()
+                    phone.locator(".rest li").first.wait_for()
+                    phone.select_option("#order","servers")
+                    assert "order=servers" in phone.url
+                    phone.select_option("#view","domains")
+                    phone.select_option("#scope","country")
+                    assert phone.locator("#focus").input_value()=="Canada"
+                    assert "reported activity" in phone.locator(".board").inner_text()
+                    phone.reload()
+                    phone.wait_for_selector("#rank-controls:visible")
+                    assert phone.locator("#focus").input_value()=="Canada"
+                    assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                    phone.select_option("#view","countries")
+                    phone.locator(".leaders").first.get_by_role("link",name="Software here").first.click()
+                    phone.wait_for_selector("#rank-controls:visible")
+                    assert phone.locator("#view").input_value()=="software"
+                    assert phone.locator("#focus").input_value()
                 assert not errors,errors
                 browser.close()
         finally:

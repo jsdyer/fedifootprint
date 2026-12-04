@@ -64,3 +64,37 @@
   .mix-total, .mix-week time, .mix-empty { font-size: .8rem; }
   .mix-evidence { padding-inline: .35rem; }
 }
+
+[hidden]{display:none!important}
+.starts{display:flex;flex-wrap:wrap;gap:.5rem}
+.starts a,.rest>summary{display:inline-block;padding:.48rem .76rem;border:1px solid #7d998c;border-radius:.45rem;background:white;font-weight:650}
+.starts a:first-child{background:var(--ink);color:white}
+.starts a:hover,.rest>summary:hover{background:#e4f1dc;color:var(--ink)}
+#rankings{scroll-margin-top:1rem}
+.board{padding:clamp(.8rem,3vw,1.8rem);background:white;border:1px solid var(--line);border-radius:.6rem;overflow-wrap:anywhere}
+.board h3{font:600 clamp(1.5rem,3.7vw,2.2rem)/1.1 Georgia,serif;margin:.4rem 0}
+.board p{margin:.45rem 0}
+.board .eyebrow{font-weight:750;color:var(--teal);margin:0}
+.leaders{list-style:none;padding:0;counter-reset:none}
+.leaders li{border-top:1px solid var(--line);padding:.9rem 0 .6rem}
+.pair{display:grid;grid-template-columns:minmax(7rem,1fr) 3fr;gap:.4rem;align-items:center}
+.pair>strong{font-size:1.18rem}
+.score,.history{display:grid;grid-template-columns:12.5rem 1fr 4.4rem;gap:.4rem;text-align:right;align-items:center;font-size:.94rem;font-variant-numeric:tabular-nums}
+.score>span:first-child{text-align:left}
+.track{display:block;background:#edf1eb;border-radius:.2rem;overflow:hidden;height:.8rem}
+.track i{display:block;height:100%;background:var(--teal)}
+.track .activity{background:var(--blue)}
+.board summary{color:var(--teal);cursor:pointer;padding:.36rem 0;font-weight:650}
+.board summary:focus-visible{outline:3px solid #c66321}
+.leaders details[open]{background:#f3f6ef;padding:.6rem}
+.leaders li>p{font-size:.9rem;margin:0}
+.history{grid-template-columns:auto 1fr 6rem auto;padding:.25rem 0;gap:.6rem}
+@media(max-width:700px){
+ .pair{grid-template-columns:1fr}
+ .score{grid-template-columns:1fr auto;gap:.1rem .3rem;margin:.25rem 0}
+ .score .track{grid-row:2;grid-column:1/-1}
+ .history{font-size:.84rem;grid-template-columns:auto 1fr auto auto;gap:.35rem}
+}
+
+.examples summary{cursor:pointer;font-weight:650;color:var(--teal);padding:.3rem 0 .65rem}
+.examples .starts{margin-bottom:.7rem}
