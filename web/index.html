@@ -4,22 +4,51 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Fediverse rankings by software, country and server · FediFootprint</title>
   <meta name="description" content="{{DESCRIPTION}}">
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./style.css?v=planets"><script type="module" src="./app.mjs?v=planets"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<header><nav><a href="https://coolcode.ca/">CoolCode</a><span>Networks &amp; routing</span><a href="./records/">Browse records ↗</a></nav></header>
-<main><h1>{{TITLE}}</h1>
-<p class="lead">The fediverse connects communities on independently run servers. Explore where they run and how much activity gathers on a handful of sites.</p>
+<a class="skip" href="#explorer">Skip to comparison</a>
+<header class="sky">
+  <nav><a href="https://coolcode.ca/">CoolCode</a><span>Networks &amp; routing</span><a class="ranks" href="#rankings">Rankings ↓</a><a href="./records/">Browse records</a></nav>
+  <div class="universe">
+    <div>
+      <h1>{{TITLE}}</h1>
+      <p class="lead">The fediverse connects communities on independently run servers. Compare where platforms are hosted and how active their accounts are.</p>
+    </div>
+    <img src="./communities.svg" width="520" height="201" alt="">
+  </div>
+</header>
+<main>
 <noscript><p>Without JavaScript the home examples stay on their default selections. Open the <a href="./records/rankings/">ranking guide</a> for three charts with weekly histories.</p><style>.starts,.examples,#filters{display:none}</style></noscript>
-<div class="starts"><!--starts--></div>
-<section aria-labelledby="explorer"><h2 id="explorer">Compare hosting shares</h2>
-<!--pairs-->
-<form id="filters"><label>Software<select id="software"><!--software--></select></label><label>Hosting country<select id="country"><!--country--></select></label><label>Compare with<select id="other"><!--other--></select></label><label>Weekly export<select id="week"><!--week--></select></label></form>
-<p><!--hosting-mix-link--></p>
-<p id="notice" role="status"></p><div id="result"><!--example--></div></section>
+<section class="compare" aria-labelledby="explorer">
+  <div class="compare-top">
+    <h2 id="explorer">Compare hosting shares</h2>
+    <!--pairs-->
+  </div>
+  <div class="workspace">
+    <form id="filters">
+      <label>Software<select id="software"><!--software--></select></label>
+      <label>Hosting country<select id="country"><!--country--></select></label>
+      <label>Compare with<select id="other"><!--other--></select></label>
+      <div class="edition">
+        <label for="week">Weekly export</label>
+        <div class="stepper">
+          <button type="button" id="earlier" aria-label="Earlier export" title="Earlier export" disabled>‹</button>
+          <select id="week"><!--week--></select>
+          <button type="button" id="later" aria-label="Later export" title="Later export" disabled>›</button>
+        </div>
+      </div>
+    </form>
+    <div class="reading-pane">
+      <p id="notice" role="status"></p><div id="result"><!--example--></div>
+    </div>
+  </div>
+  <p class="mix-link"><!--hosting-mix-link--></p>
+</section>
 <section id="rankings" aria-labelledby="rank-title">
 <h2 id="rank-title">Explore the rankings</h2>
+<div class="starts"><!--starts--></div>
 <p>Open a weekly history to see how the counts changed. Follow a country to its software or a platform to its biggest domains.</p>
 <form id="rank-controls" hidden>
 <label>Rank<select id="view"><option value="software">Software</option><option value="countries">Hosting countries</option><option value="domains">Server domains</option></select></label>
@@ -32,5 +61,6 @@
 </section>
 <section class="reading"><h2>Read the underlying records</h2><p><a href="./records/">Browse countries, software and weekly exports</a>. Each record includes previous counts, the share of reported activity on the largest server domains, and the dated source files.</p></section>
 
+<div class="trust" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></div>
 <footer><p>Adapted from <a href="https://fedidb.com/datasets">FediDB</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Counts describe accounts on hosted servers. One person can hold several accounts.</p><a href="{{SOURCE_URL}}#readme">Method and source code</a> · {{ISSUE_LINK}}</footer></main>
 </body></html>

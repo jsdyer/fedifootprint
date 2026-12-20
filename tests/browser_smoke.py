@@ -32,6 +32,27 @@ def main():
                 assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 screenshots=ROOT/"browser-checks";screenshots.mkdir(exist_ok=True)
                 phone.screenshot(path=str(screenshots/"mobile.png"))
+                weeks=phone.locator("#week option").all_text_contents()
+                assert phone.locator("#later").is_disabled()
+                phone.locator("#earlier").click()
+                assert phone.locator("#week").input_value()==weeks[1]
+                assert "week="+weeks[1] in phone.url
+                assert weeks[1] in phone.locator("#result a[href$='.json.gz']").get_attribute("href")
+                phone.reload()
+                phone.wait_for_selector("#rank-controls:visible")
+                assert phone.locator("#week").input_value()==weeks[1]
+                phone.locator(".country-links").first.get_by_role("link",name="Rank software in Canada",exact=False).click()
+                phone.wait_for_selector("#rank-controls:visible")
+                assert phone.locator("#rank-week").input_value()==weeks[1]
+                assert phone.locator("#focus").input_value()=="Canada"
+                assert phone.locator("#view").input_value()=="software"
+                phone.goto(base)
+                phone.wait_for_selector("#rank-controls:visible")
+                phone.select_option("#week",weeks[-1])
+                assert phone.locator("#earlier").is_disabled()
+                phone.locator("#later").click()
+                assert phone.locator("#week").input_value()==weeks[-2]
+                phone.select_option("#week",weeks[0])
                 phone.select_option("#other","Canada")
                 assert phone.locator(".card").count()==1
                 phone.select_option("#country","France")

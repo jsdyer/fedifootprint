@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 201">
+ <title>Three independent servers exchanging messages</title>
+ <defs>
+  <g id="star" fill="currentColor">
+   <path d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>
+  </g>
+  <g id="box" stroke="#171435" stroke-width="3" stroke-linejoin="round">
+   <path fill="#8679cf" d="m-57 0 58-25 56 25v19L0 43l-57-24Z"/>
+   <path fill="#b5abff" d="M-57 0 0 23v20l-57-24Z"/>
+   <path fill="#e8e4ff" d="M-57 0 0-24 57 0 0 24Z"/>
+   <path d="M-46 14l21 9" stroke-linecap="round"/>
+   <path stroke="#36ffc1" stroke-linecap="round" d="M12 29l8-3m8-4 4-2"/>
+   <circle cx="-11" cy="29" r="2.5" fill="#fff39e" stroke="none"/>
+  </g>
+  <g id="island">
+   <ellipse rx="77" ry="22" cy="18" fill="#0e0b2c" opacity=".6"/>
+   <use href="#box" y="-6"/>
+   <use href="#box" y="-32"/>
+   <path fill="currentColor" stroke="#171435" stroke-width="3" d="M-30-32 0-45 31-32 0-19Z"/>
+  </g>
+  <g id="bubble" stroke="#171435" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+   <path fill="currentColor" d="M-28-57h56q12 0 12 12v27Q40-6 28-6H13L0 8V-6h-28q-12 0-12-12v-27q0-12 12-12Z"/>
+   <path fill="none" stroke="#fff" opacity=".65" d="M-31-42q0-6 7-6h19"/>
+   <path fill="#211d44" d="M-36-14h63q8 0 8-7l1-4v9q0 8-9 8H-28q-7 0-8-6Z" opacity=".18" stroke="none"/>
+  </g>
+ </defs>
+ <g fill="#978fde">
+  <circle cx="35" cy="145" r="2"/><circle cx="123" cy="31" r="2"/><circle cx="310" cy="186" r="2"/>
+  <circle cx="491" cy="104" r="3"/><circle cx="354" cy="23" r="3"/><circle cx="197" cy="88" r="2"/>
+  <circle cx="274" cy="8" r="1.8"/><circle cx="404" cy="184" r="2"/>
+ </g>
+ <g color="#fff4ae">
+  <use href="#star" x="30" y="56"/><use href="#star" x="139" y="176"/>
+  <use href="#star" x="329" y="89"/><use href="#star" x="472" y="35"/>
+ </g>
+ <g color="#79e9da"><use href="#star" x="195" y="25"/><use href="#star" x="369" y="160"/></g>
+ <g fill="none" stroke-width="2.6" stroke-linecap="round">
+  <path stroke="#aba1ff" d="M80 96Q260-33 437 107"/>
+  <path stroke="#a49bfb" stroke-dasharray="2 7" d="M55 104C-13 171 221 189 304 114S544 176 421 164Q275 137 201 142"/>
+  <path stroke="#8b80de" d="M86 107C129 154 218 82 255 128S355 211 431 123"/>
+ </g>
+ <g stroke="#241e48" stroke-width="2.5" fill="#ffca61">
+  <circle cx="149" cy="56" r="6"/><circle cx="339" cy="175" r="6" fill="#f89db9"/>
+  <circle cx="178" cy="117" r="7" fill="#69ebd2"/><circle cx="376" cy="68" r="6"/>
+ </g>
+ <g transform="translate(86 117) scale(.8)" color="#fc94b8">
+  <use href="#island"/>
+  <g transform="translate(-4 -53) rotate(-9)">
+   <use href="#bubble"/>
+   <path d="M-9-39v14m10-14v14m10-11v8" stroke="#251a45" stroke-width="5" stroke-linecap="round"/>
+   <path d="M-19-34v5m40-6v5" stroke="#251a45" stroke-width="4" stroke-linecap="round"/>
+  </g>
+ </g>
+ <g transform="translate(437 123) scale(.84)" color="#f9c562">
+  <use href="#island"/>
+  <g transform="translate(2 -50) rotate(10)">
+   <use href="#bubble"/>
+   <path fill="#30204e" d="M0-35C-14-52-31-33 0-17 30-33 15-52 0-35Z"/>
+  </g>
+ </g>
+ <g transform="translate(257 139) scale(1.16)" color="#58e3ca">
+  <use href="#island"/>
+  <g transform="translate(0 -53) rotate(-3)">
+   <use href="#bubble"/>
+   <path d="M-16-38v7m31-7v7m-22 3q7 10 14 0" stroke="#171435" fill="none" stroke-width="4.7" stroke-linecap="round"/>
+   <path d="M-26-25h6m40 0h6" stroke="#db6388" stroke-width="4" stroke-linecap="round"/>
+  </g>
+ </g>
+ <path d="m203 50-13-5m17-8-9-7m113 12 9-8m-6 19 13-3" fill="none" stroke="#d1c8ff" stroke-linecap="round" stroke-width="3"/>
+</svg>

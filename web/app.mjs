@@ -4,7 +4,7 @@ import {indexNames,rankingPath} from "./model.mjs";
 const get=id=>document.getElementById(id);
 const create=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el};
 const anchor=(url,label)=>{const a=create("a",label);a.href=url;return a};
-function card(current,prior,previous) {
+function card(current,prior,previous,week) {
   const el=create("article",null,"card");
   el.append(create("h3",current.country));
   if(current.row){
@@ -19,7 +19,12 @@ function card(current,prior,previous) {
     const delta=previous && prior?.row ? "Since "+previous+": "+change(current.row.servers-prior.row.servers)+" servers, "+change(current.row.active-prior.row.active)+" monthly active accounts." : "No earlier matching observation for this comparison.";
     el.append(create("p",delta,"detail"));
   }else el.append(create("p","This country/software pair has no published row in the selected export."));
-  el.append(anchor("./"+recordPath("countries",current.country),"Read the country record"));
+  const links=create("div",null,"country-links");
+  const route=rankingPath({week,view:"software",scope:"country",focus:current.country});
+  const rank=anchor(route,"Rank software here");
+  rank.setAttribute("aria-label","Rank software in "+current.country+" for "+week);
+  links.append(anchor("./"+recordPath("countries",current.country),"Read the country record"),rank);
+  el.append(links);
   return el;
 }
 try {
@@ -34,13 +39,25 @@ try {
   }
   function draw(write=false){
     const [week,country,other,software]=fields.map(k=>get(k).value),prev=previousDate(dates,week);
+    get("earlier").disabled=!prev;
+    get("later").disabled=week===dates.at(-1);
     const cards=create("div",null,"cards");
-    for(const c of new Set([country,other]))cards.append(card(comparison(editions[week],c,software),prev&&comparison(editions[prev],c,software),prev));
+    for(const c of new Set([country,other]))cards.append(card(comparison(editions[week],c,software),prev&&comparison(editions[prev],c,software),prev,week));
     const lead=create("p",named(software)+" · "+week+" · share within each hosting country","resultlead");
     const nav=create("p");nav.append(anchor("./"+recordPath("software",software),"Explore "+named(software)),document.createTextNode(" · "),anchor("./"+recordPath("weeks",week),"See this weekly export"));
+    lead.setAttribute("role","status");
+    nav.append(" · ",anchor(editions[week].sources.countries.url,"FediDB source (.json.gz)"));
     get("result").replaceChildren(lead,cards,nav);
     if(write) history.replaceState(null,"",preset(week,country,other,software));
   }
+  function step(offset){
+    const date=dates[dates.indexOf(get("week").value)+offset];
+    if(!date)return;
+    get("week").value=date;
+    draw(true);
+  }
+  get("earlier").addEventListener("click",()=>step(-1));
+  get("later").addEventListener("click",()=>step(1));
   restore();draw();
   rankings(editions,dates,params);
   for(const name of fields)get(name).addEventListener("change",()=>draw(true));
